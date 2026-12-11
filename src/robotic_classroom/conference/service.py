@@ -39,6 +39,10 @@ class ConferenceService:
     async def status(self) -> ConferenceStatus:
         return await self.backend.status()
 
+    def participant_frames(self) -> dict[str, bytes]:
+        method = getattr(self.backend, "participant_frames", None)
+        return dict(method()) if self._started and callable(method) else {}
+
     def audio_pipeline_status(self) -> dict[str, Any]:
         method = getattr(self.backend, "audio_pipeline_status", None)
         if callable(method):

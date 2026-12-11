@@ -123,12 +123,12 @@ conference:
   audio_input_validated: true
   allow_remote_audio: true
   remote_audio_playback: true
-  audio_output_device: "plughw:CARD=Device,DEV=0"
+  audio_output_device: "zee_room_speaker"
   audio_output_validated: true
   remote_audio_sample_rate: 48000
   remote_audio_channels: 1
   echo_reference_enabled: true
-  echo_reference_device: "plughw:CARD=Array,DEV=0"
+  echo_reference_device: "zee_echo_reference"
   echo_management_mode: monitor
   echo_reference_validated: false
   probe_media_devices: true

@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOP_FILES = {"pyproject.toml", "README.md", "LICENSE", "SECURITY.md", "CONTRIBUTING.md",
              "config.yaml", "config.pi.yaml"}
 EXTENSIONS = {"src": {".py", ".html", ".css", ".js", ".svg"}, "scripts": {".py", ".sh"},
-              "docs": {".md"}, "tests": {".py"}, "deploy": {".in", ".example"},
+              "docs": {".md"}, "tests": {".py"}, "deploy": {".in", ".example", ".conf"},
               ".github": {".yml", ".yaml"}}
 
 
