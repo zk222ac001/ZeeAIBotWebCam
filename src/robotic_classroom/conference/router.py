@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
 from robotic_classroom.conference.media_probe import probe_alsa_devices
@@ -190,6 +190,32 @@ async def close_conference_session(request: Request, session_id: str) -> dict[st
 @router.get("/conference", response_class=HTMLResponse)
 def conference_test_page() -> str:
     return render_page("conference")
+
+
+@router.get("/participants", response_class=HTMLResponse)
+def participant_display_page() -> str:
+    return render_page("participants")
+
+
+@router.get("/api/conference/participants")
+def conference_participants(request: Request) -> Response:
+    from fastapi.responses import JSONResponse
+
+    _protect(request)
+    frames = request.app.state.conference.participant_frames()
+    return JSONResponse(
+        {"participants": [{"session_id": sid} for sid in frames]},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.get("/api/conference/participants/{session_id}/frame")
+def participant_frame(request: Request, session_id: str) -> Response:
+    _protect(request)
+    frame = request.app.state.conference.participant_frames().get(session_id)
+    if frame is None:
+        raise HTTPException(status_code=404, detail="Participant camera is unavailable")
+    return Response(frame, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
 @router.get("/operator", response_class=HTMLResponse)

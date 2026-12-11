@@ -16,6 +16,7 @@ from robotic_classroom.conference.models import (
     ConferenceStatus,
     SessionDescription,
 )
+from robotic_classroom.conference.participant_video import ParticipantVideo
 from robotic_classroom.core.config import ConferenceConfig
 
 
@@ -28,6 +29,7 @@ class _RuntimeSession:
     microphone_track: Any | None = None
     remote_tasks: list[asyncio.Task[None]] | None = None
     playback: RemoteAudioPlayback | None = None
+    participant_video: ParticipantVideo | None = None
 
 
 class AiortcConferenceBackend:
@@ -224,6 +226,13 @@ class AiortcConferenceBackend:
         @pc.on("track")
         def on_track(track: Any) -> None:
             runtime.last_activity_monotonic = monotonic()
+            if track.kind == "video":
+                runtime.participant_video = ParticipantVideo()
+                assert runtime.remote_tasks is not None
+                runtime.remote_tasks.append(
+                    asyncio.create_task(runtime.participant_video.receive(track))
+                )
+                return
             if track.kind != "audio" or not self.config.allow_remote_audio:
                 return
 
@@ -329,6 +338,17 @@ class AiortcConferenceBackend:
             sessions=sessions,
             message="aiortc WebRTC conference backend",
         )
+
+    def participant_frames(self) -> dict[str, bytes]:
+        frames = {}
+        for session_id, runtime in list(self._sessions.items()):
+            if runtime.peer_connection.connectionState != "connected":
+                continue
+            video = runtime.participant_video
+            frame = video.latest() if video else None
+            if frame is not None:
+                frames[session_id] = frame
+        return frames
 
     def audio_pipeline_status(self) -> dict[str, object]:
         playback_running = False

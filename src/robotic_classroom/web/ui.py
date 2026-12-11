@@ -41,6 +41,7 @@ def render_page(page: str, *, attributes: dict[str, object] | None = None) -> st
     names = {
         "overview": ("Overview", "Your classroom, at a glance."),
         "conference": ("Live session", "Bring everyone into the room."),
+        "participants": ("Room display", "See the remote participants in your classroom."),
         "camera": ("Camera & tracking", "Find the right frame. Keep the conversation in focus."),
         "control": ("Robot control", "Deliberate movement. Clear control."),
         "readiness": ("System readiness", "A clear view of what is working and what comes next."),
@@ -49,6 +50,7 @@ def render_page(page: str, *, attributes: dict[str, object] | None = None) -> st
     links = [
         ("overview", "/", "Overview", "overview"),
         ("conference", "/conference", "Live session", "video"),
+        ("participants", "/participants", "Room display", "people"),
         ("camera", "/api/pan-tilt/ui", "Camera & tracking", "camera"),
         ("control", "/api/control/ui", "Robot control", "control"),
         ("readiness", "/readiness", "System readiness", "shield"),

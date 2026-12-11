@@ -11,6 +11,7 @@ actual blockers.
 | --- | --- |
 | `/` or `/operator` | Read-only room overview, camera preview, voltage and service status |
 | `/conference` | WebRTC video and audio, with an explicit browser-microphone switch |
+| `/participants` | Remote participant cameras for the screen near the robot |
 | `/api/pan-tilt/ui` | Bounded center/hold and following controls, with a tracking guide |
 | `/api/control/ui` | Deliberate leased manual control, STOP, emergency stop and reset |
 | `/readiness` | Live release checks, autonomy blockers and downloadable anonymous report |
@@ -19,6 +20,34 @@ Pages share responsive navigation, local CSS, local JavaScript, accessible label
 keyboard focus states and an access-settings dialog. No external fonts or CDN
 scripts are needed. Templates and static assets are included in the Python wheel;
 there is no Node build or second frontend service to operate.
+
+For two-way video, open `/conference` on the remote phone or computer, enable
+**Share my camera** and allow camera permission. Microphone and camera switches
+can be used before joining or while connected, without leaving or renegotiating
+the session. Switch sharing off to release that device. The local preview is muted.
+If permission is denied while connected, the existing session stays connected
+and the switch returns to its previous state. While waiting for permission, the
+camera switch stays usable so the request can be cancelled. A pending permission
+request times out after 25 seconds; any media granted after cancellation or timeout
+is stopped immediately. The camera hint shows permission and device errors.
+Other participants’ shared cameras
+also appear below the robot video on the live-session page; your own camera is
+shown only in the local preview.
+
+**Hear room audio** mutes received room sound on that browser without stopping
+video, microphone sharing, or the conference session. Use headphones when testing
+near another device or the robot to reduce returning echo. Browser microphones
+play through the Pi speaker; other browsers receive the Pi microphone, so this
+audio route adds acoustic and buffering delay between remote participants.
+
+On the screen near the robot, open `/participants` and enter the conference access
+token through **Access settings**. This view needs no camera or microphone
+permissions and consumes no conference session slot. Select **Full screen** for
+the classroom. Participant cameras refresh at up to four frames per second;
+each latest frame lives only in memory and disappears when the session closes,
+the camera stream ends, or no fresh frame arrives for five seconds. Frames and
+the participant list require conference authentication and disable HTTP caching.
+Audio continues through the robot's configured speaker, rather than the display.
 
 Page load never acquires a control lease, resumes camera following, or arms the
 chassis. The Pi still starts with center hold and unarmed plan-only autonomy.
@@ -45,6 +74,23 @@ separate WebRTC connectivity validation. This update does not publish camera or
 robot access to the internet.
 
 ## Activate this checkout on the Pi
+
+The Pi profile uses shared ALSA playback so multiple remote microphones can
+play through the room speaker together. Include the supplied definitions in
+the service user's `~/.asoundrc` before starting this profile (adjust the checkout
+path if needed; preserve any existing ALSA settings):
+
+```text
+</home/pi/ZeeAIBotWebCam/deploy/zee-playback.conf>
+```
+
+`zee_room_speaker` mixes output at the USB speaker's native 48 kHz stereo
+format; `zee_echo_reference` mixes the left-channel reference at the XVF3800's
+native 16 kHz stereo format. Input capture continues using its existing device.
+Remove any `CONFERENCE_AUDIO_OUTPUT_DEVICE` or `CONFERENCE_ECHO_REFERENCE_DEVICE`
+environment overrides pointing at exclusive `plughw` outputs, or update them to
+these shared names. An exclusive output lets the first microphone session hold
+the hardware while later sessions fail with "Device or resource busy."
 
 Use the existing service; do not start another hardware instance:
 
